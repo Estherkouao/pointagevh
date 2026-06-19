@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer Utilisateur{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100 text-center">
+        <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-6">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h1 class="text-2xl font-black text-slate-800 mb-2">Confirmer la suppression</h1>
+        <p class="text-slate-500 mb-8">Voulez-vous vraiment supprimer le compte de <strong>{{ user_to_delete.username }}</strong> ? Cette action est irréversible.</p>
+        <form method="post" class="flex gap-4">
+            {% csrf_token %}
+            <a href="{% url 'user_management' %}" class="flex-1 py-3 rounded-xl text-slate-500 font-bold hover:bg-slate-50 transition-all">Annuler</a>
+            <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all">Supprimer</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Pointage - {{ session.label|default:session.activity.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <header class="mb-8">
+        <h1 class="text-3xl font-extrabold text-slate-800">Pointage pour {{ session.label|default:session.activity.name }}</h1>
+        {% if current_department %}
+            <p class="text-slate-500 font-medium">Département: {{ current_department.name }}</p>
+        {% endif %}
+    </header>
+
+    <div class="bg-white p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100">
+        <div class="mb-5 flex flex-wrap gap-3">
+            <div class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] uppercase font-bold text-slate-500">Total membres</div>
+                <div class="text-xl font-extrabold text-slate-800">{{ total_members|default:members_data|length|default:0 }}</div>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="text-[11px] uppercase font-bold text-emerald-700">Pointés</div>
+                <div class="text-xl font-extrabold text-emerald-800">{{ total_pointed|default:0 }}</div>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-100">
+                <div class="text-[11px] uppercase font-bold text-amber-700">Non pointés</div>
+<div class="text-xl font-extrabold text-amber-800">{{ total_non_pointed|default:0 }}</div>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] uppercase font-bold text-slate-500">% Pointés</div>
+                <div class="text-xl font-extrabold text-slate-800">{{ percent_pointed|default:0|floatformat:1 }}%</div>
+            </div>
+        </div>
+
+        <form method="post">
+
+            {% csrf_token %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Nom & Prénom</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Sexe</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">1er Culte</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">2ème Culte</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-slate-200">
+                        {% for data in members_data %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{{ data.member.full_name }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{{ data.member.get_sex_display }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                    <input type="checkbox"
+                                           name="s1_{{ data.member.id }}"
+                                           value="true"
+                                           class="h-4 w-4 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500"
+                                           {% if data.global_presence and data.global_presence.service_1 %}checked disabled{% endif %}
+                                    >
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                    <input type="checkbox"
+                                           name="s2_{{ data.member.id }}"
+                                           value="true"
+                                           class="h-4 w-4 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500"
+                                           {% if data.global_presence and data.global_presence.service_2 %}checked disabled{% endif %}
+                                    >
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    {% if data.global_presence %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            Déjà pointé
+                                        </span>
+                                    {% else %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                            Non pointé
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-sm text-slate-500">Aucun membre trouvé pour ce département.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-6">
+                <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+                    Enregistrer le pointage
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

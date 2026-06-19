@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Modifier Département{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+        <header class="mb-8">
+            <h1 class="text-2xl font-black text-slate-800">Modifier Département</h1>
+            <p class="text-slate-500">Mettre à jour le nom du département : <strong>{{ department.name }}</strong></p>
+        </header>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Nom du département</label>
+                <input type="text" name="name" value="{{ department.name }}" required 
+                       class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50/50 transition-all">
+            </div>
+
+            <div class="pt-4 flex gap-4">
+                <a href="{% url 'department_management' %}" 
+                   class="flex-1 text-center py-4 rounded-2xl text-slate-500 font-bold hover:bg-slate-50 transition-all border border-transparent">
+                    Annuler
+                </a>
+                <button type="submit" 
+                        class="flex-1 bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-200 transition-all transform active:scale-[0.98]">
+                    Enregistrer les modifications
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

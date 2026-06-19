@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier Membre{% endblock %}
+
+{% block content %}
+
+<div class="max-w-2xl mx-auto">
+
+    <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+
+        <header class="mb-8">
+            <h1 class="text-2xl font-black text-slate-800">
+                Modifier le membre : {{ member.full_name }}
+            </h1>
+        </header>
+
+
+        <!-- FORMULAIRE AVEC UPLOAD IMAGE -->
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+
+            {% csrf_token %}
+
+
+
+            <!-- PHOTO -->
+            <div>
+
+                <label class="block text-sm font-bold text-slate-700 mb-2">
+                    Photo du membre
+                </label>
+
+
+                {% if member.photo %}
+
+                    <div class="mb-4 flex items-center gap-4">
+
+                        <img 
+                            src="{{ member.photo.url }}"
+                            alt="{{ member.full_name }}"
+                            class="w-28 h-28 rounded-full object-cover border-4 border-emerald-100 shadow-lg"
+                        >
+
+                        <div>
+                            <p class="text-sm text-slate-600">
+                                Photo actuelle
+                            </p>
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="mb-4">
+
+                        <div class="w-28 h-28 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                            Aucune photo
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+
+                <input 
+                    type="file"
+                    name="photo"
+                    accept="image/*"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none"
+                >
+
+
+                <p class="text-xs text-slate-500 mt-2">
+                    Sélectionnez une nouvelle photo uniquement si vous voulez remplacer l'actuelle.
+                </p>
+
+
+            </div>
+
+
+
+
+
+            <!-- NOM COMPLET -->
+
+            <div>
+
+                <label class="block text-sm font-bold text-slate-700 mb-2">
+                    Nom Complet
+                </label>
+
+
+                <input 
+                    type="text" 
+                    name="full_name" 
+                    value="{{ member.full_name }}" 
+                    required 
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none"
+                >
+
+            </div>
+
+
+
+
+
+            <!-- SEXE -->
+
+            <div>
+
+                <label class="block text-sm font-bold text-slate-700 mb-2">
+                    Sexe
+                </label>
+
+
+                <div class="flex gap-4">
+
+
+                    <!-- HOMME -->
+
+                    <label class="flex-1 cursor-pointer">
+
+                        <input 
+                            type="radio" 
+                            name="sex" 
+                            value="M"
+                            {% if member.sex == 'M' %}checked{% endif %}
+                            class="hidden peer"
+                        >
+
+
+                        <div 
+                            class="py-3 text-center rounded-xl border border-slate-200 
+                            peer-checked:bg-emerald-50 
+                            peer-checked:border-emerald-500 
+                            peer-checked:text-emerald-700 
+                            font-bold transition-all"
+                        >
+                            Homme
+                        </div>
+
+
+                    </label>
+
+
+
+
+                    <!-- FEMME -->
+
+                    <label class="flex-1 cursor-pointer">
+
+
+                        <input 
+                            type="radio" 
+                            name="sex" 
+                            value="F"
+                            {% if member.sex == 'F' %}checked{% endif %}
+                            class="hidden peer"
+                        >
+
+
+                        <div 
+                            class="py-3 text-center rounded-xl border border-slate-200 
+                            peer-checked:bg-emerald-50 
+                            peer-checked:border-emerald-500 
+                            peer-checked:text-emerald-700 
+                            font-bold transition-all"
+                        >
+                            Femme
+                        </div>
+
+
+                    </label>
+
+
+                </div>
+
+
+            </div>
+
+
+
+
+
+
+
+            <!-- DEPARTEMENTS -->
+
+
+            <div>
+
+
+                <label class="block text-sm font-bold text-slate-700 mb-2">
+                    Départements
+                </label>
+
+
+
+                <select 
+                    name="departments" 
+                    multiple
+                    size="5"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none"
+                >
+
+
+                    {% for dep in departments_all %}
+
+
+                        <option 
+                            value="{{ dep.id }}"
+                            {% if dep.id in current_dept_ids %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ dep.name }}
+
+                        </option>
+
+
+                    {% endfor %}
+
+
+                </select>
+
+
+
+                <p class="text-xs text-slate-500 mt-2">
+
+                    Maintenez Ctrl (Windows/Linux) ou Cmd (Mac) pour sélectionner plusieurs départements.
+
+                </p>
+
+
+            </div>
+
+            <!-- TRIBUS -->
+
+            <div>
+
+                <label class="block text-sm font-bold text-slate-700 mb-2">
+                    Tribu(s)
+                </label>
+
+
+                <select 
+                    name="tribes"
+                    multiple
+                    size="5"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none"
+                >
+
+
+                    {% for tribe in tribes_all %}
+
+                        <option 
+                            value="{{ tribe.id }}"
+                            {% if tribe.id in current_tribe_ids %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ tribe.name }}
+
+                        </option>
+
+
+                    {% endfor %}
+
+
+                </select>
+
+
+                <p class="text-xs text-slate-500 mt-2">
+
+                    Maintenez Ctrl (Windows/Linux) ou Cmd (Mac) pour sélectionner plusieurs tribus.
+
+                </p>
+
+
+            </div>
+
+
+
+
+
+
+
+            <!-- ACTIONS -->
+
+
+            <div class="pt-4 flex gap-4">
+
+
+                <a 
+                    href="{% url 'member_list' %}"
+                    class="flex-1 text-center py-3 rounded-xl text-slate-500 font-bold hover:bg-slate-50 transition-all"
+                >
+
+                    Annuler
+
+                </a>
+
+
+
+
+                <button 
+                    type="submit"
+                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all"
+                >
+
+                    Enregistrer
+
+                </button>
+
+
+
+            </div>
+
+
+
+
+        </form>
+
+
+    </div>
+
+
+</div>
+
+
+{% endblock %}

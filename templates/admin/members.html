@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Membres{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-800">Membres</h1>
+            <p class="text-slate-500 font-medium">Répertoire complet des membres et de leurs affiliations.</p>
+        </div>
+        
+        <!-- Filtres et Recherche -->
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Rechercher un nom..." 
+                       class="pl-10 pr-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 bg-white transition-all text-sm">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+            
+            <select name="department" onchange="this.form.submit()" 
+                    class="px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 bg-white transition-all text-sm appearance-none pr-10">
+                <option value="">Tous les départements</option>
+                {% for d in departments %}
+                <option value="{{ d.id }}" {% if d.id == selected_dept %}selected{% endif %}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+            
+            {% if search_query or selected_dept %}
+            <a href="{% url 'member_list' %}" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">Effacer les filtres</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+        <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+            <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-users text-emerald-500"></i> Répertoire
+            </h2>
+            <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">{{ members|length }} Membres</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b border-slate-100">
+                        <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Nom & Prénom</th>
+                        <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Sexe</th>
+                        <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Départements</th>
+                        <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Tribu(s)</th>
+                        <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for m in members %}
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-5">
+                            <div class="flex items-center gap-3">
+                                {% if m.photo %}
+                                <img
+                                    src="{{ m.photo.url }}"
+                                    alt="{{ m.full_name }}"
+                                    class="w-12 h-12 rounded-full object-cover border-2 border-emerald-100 shadow"
+                                />
+                                {% else %}
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center text-white font-bold shadow">
+                                    {{ m.full_name|slice:":1"|upper }}
+                                </div>
+                                {% endif %}
+                                <span class="font-bold text-slate-700">{{ m.full_name }}</span>
+                            </div>
+                        </td>
+                        <td class="p-5">
+                            <span class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600">
+                                {{ m.get_sex_display }}
+                            </span>
+                        </td>
+                        <td class="p-5 text-sm text-slate-500 font-medium">
+                            <div class="flex flex-wrap gap-1">
+                            {% for md in m.memberdepartment_set.all %}
+                                <span class="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded text-[11px]">{{ md.department.name }}</span>
+                            {% empty %}
+                                <span class="text-slate-300">-</span>
+                            {% endfor %}
+                            </div>
+                        </td>
+
+                        <td class="p-5 text-sm text-slate-500 font-medium">
+                            <div class="flex flex-wrap gap-1">
+                            {% for mt in m.membertribe_set.all %}
+                                <span class="bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded text-[11px]">{{ mt.tribe.name }}</span>
+                            {% empty %}
+                                <span class="text-slate-300">-</span>
+                            {% endfor %}
+                            </div>
+                        </td>
+
+                        <td class="p-5 text-right">
+                            <div class="flex gap-3 justify-end">
+                                <a href="{% url 'member_edit' m.id %}" class="text-slate-400 hover:text-emerald-500 transition-colors">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'member_delete' m.id %}" class="text-slate-400 hover:text-red-500 transition-colors">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="p-12 text-center text-slate-400 italic">Aucun membre trouvé correspondant aux critères.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

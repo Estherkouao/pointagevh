@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}Gestion Utilisateurs{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Liste des utilisateurs -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                    <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-user-group text-emerald-500"></i> Utilisateurs
+                    </h2>
+                    <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">{{ users|length }} Total</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-slate-100">
+                                <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Identifiant</th>
+                                <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Rôle</th>
+                                <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Département</th>
+                                <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Tribu(s)</th>
+                                <th class="p-5 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for u in users %}
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="p-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center text-white font-bold shadow-sm">
+                                            {{ u.username|slice:"1"|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-slate-700">{{ u.username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="p-5">
+                                    {% if u.is_superuser %}
+                                        <span class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-700 border border-purple-200">
+                                            Administrateur
+                                        </span>
+                                    {% else %}
+                                        <span class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-600 border border-blue-100">
+                                            {{ u.profile.get_role_display|default:"Utilisateur" }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="p-5 text-sm text-slate-500 font-medium">
+                                    <div class="flex flex-wrap gap-1">
+                                        {% for ud in u.userdepartment_set.all %}
+                                            <span class="bg-slate-100 px-2 py-1 rounded-md text-xs">{{ ud.department.name }}</span>
+                                        {% empty %}
+                                            <span class="text-slate-300 italic">Aucun</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+
+                                <td class="p-5 text-sm text-slate-500 font-medium">
+                                    {% if u.profile.role == "RESP_TRIBE" %}
+                                        <div class="flex flex-wrap gap-1">
+                                            {% for ut in u.usertribe_set.all %}
+                                                <span class="bg-slate-100 px-2 py-1 rounded-md text-xs">{{ ut.tribe.name }}</span>
+                                            {% empty %}
+                                                <span class="text-slate-300 italic">Aucun</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-slate-300 italic">-</span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="p-5 text-right">
+                                    <div class="flex gap-4 justify-end">
+                                        <a href="{% url 'user_edit' u.id %}" class="text-slate-400 hover:text-emerald-500 transition-colors">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a href="{% url 'user_delete' u.id %}" class="text-slate-400 hover:text-red-500 transition-colors">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="p-12 text-center text-slate-400 italic">Aucun utilisateur.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire de création -->
+<div class="lg:col-span-1">
+            <div class="bg-white p-8 rounded-3xl shadow-xl shadow-emerald-900/5 border border-slate-100 sticky top-10">
+                <h2 class="text-xl font-black text-slate-800 mb-6 flex items-center gap-2">
+                <h2 class="text-xl font-black text-slate-800 mb-6 flex items-center gap-2 underline decoration-indigo-500 decoration-4 underline-offset-4">
+                    <i class="fa-solid fa-plus-circle text-emerald-500"></i> Nouveau Compte
+                </h2>
+                <form method="post" enctype="multipart/form-data" class="space-y-4">
+                    {% csrf_token %}
+                    
+                    <p class="text-[12px] text-slate-500">
+                        Le compte utilisateur sera créé <span class="font-bold">après</span> le membre.
+                        La photo est enregistrée dans le membre.
+                    </p>
+
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Nom d'utilisateur</label>
+                        <input type="text" name="username" required 
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50/50 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Mot de passe</label>
+                        <input type="password" name="password" required 
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50/50 transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Rôle</label>
+                        <select name="role" class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none bg-slate-50/50 focus:ring-2 focus:ring-emerald-500 appearance-none transition-all">
+                            {% for code, label in roles %}
+                            <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <hr class="border-slate-100"/>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Nom et prénom (membre)</label>
+                        <input type="text" name="full_name" required 
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50/50 transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Sexe (membre)</label>
+                        <select name="sex" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none bg-slate-50/50 focus:ring-2 focus:ring-emerald-500 appearance-none transition-all">
+                            <option value="M">Homme</option>
+                            <option value="F">Femme</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Photo de profil (membre)</label>
+                        <input type="file" name="photo" accept="image/*" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Départements (membre)</label>
+                        <select name="departments" multiple size="4" class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none bg-slate-50/50 focus:ring-2 focus:ring-emerald-500 appearance-none transition-all">
+                            {% for d in departments %}
+                            <option value="{{ d.id }}">{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="text-[11px] text-slate-500 mt-2">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs départements.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Tribu(s) (membre)</label>
+                        <select name="tribes" multiple size="4" class="w-full px-4 py-3 rounded-2xl border border-slate-200 outline-none bg-slate-50/50 focus:ring-2 focus:ring-emerald-500 appearance-none transition-all">
+                            {% for t in tribes %}
+                            <option value="{{ t.id }}">{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="text-[11px] text-slate-500 mt-2">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs tribus.</p>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 text-white font-bold py-4 rounded-2xl mt-4 shadow-lg shadow-emerald-200 transition-all transform active:scale-[0.98]">
+                        Créer le compte
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

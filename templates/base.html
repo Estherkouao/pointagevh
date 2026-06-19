@@ -1,0 +1,529 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pointage{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #ffffff;
+            --sidebar-color: #334155;
+            --active-bg: #ecfdf5;
+            --accent: #059669;
+            --muted: #64748b;
+        }
+        body { margin: 0; font-family: 'Inter', sans-serif; display: flex; background: #f1f5f9; color: #1e293b; }
+        
+.sidebar {
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-right: 1px solid rgba(15, 23, 42, 0.10);
+            display: flex;
+            flex-direction: column;
+            padding: 18px 14px;
+            position: fixed;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.03);
+        }
+
+        .logo { font-weight: 800; font-size: 1.4rem; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; color: var(--accent); }
+        .status-dot { font-size: 0.8rem; }
+
+.user-profile { margin-bottom: 30px; padding: 16px 14px; background: #f8fafc; border-radius: 16px; border: 1px solid #e2e8f0; }
+        .user-name { font-weight: 700; font-size: 1rem; margin: 0; color: #1e293b; }
+        .user-role { font-size: 0.7rem; color: #64748b; margin: 0; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+.nav-section { margin-top: 18px; }
+        .section-title { font-size: 0.75rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; margin: 14px 6px 10px; }
+
+        
+.nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            text-decoration: none;
+            color: var(--sidebar-color);
+            border-radius: 12px;
+            margin-bottom: 6px;
+            transition: all 0.18s ease;
+            border: 1px solid transparent;
+        }
+        .nav-link:hover {
+            background: var(--active-bg);
+            color: var(--accent);
+            transform: translateX(6px);
+            border-color: #a7f3d0;
+        }
+        .nav-link i { width: 20px; text-align: center; font-size: 0.98rem; }
+
+
+
+        .main-content { margin-left: 260px; padding: 40px; width: 100%; }
+
+        .sidebar {
+
+            width:270px;
+            height:100vh;
+            position:fixed;
+
+            background:
+            linear-gradient(
+                180deg,
+                #ffffff,
+                #f8fafc
+            );
+
+            border-right:1px solid #e2e8f0;
+
+            padding:20px 15px;
+
+            box-shadow:
+            10px 0 40px rgba(0,0,0,.05);
+
+        }
+
+
+
+
+        .logo-container{
+
+            display:flex;
+            align-items:center;
+            gap:12px;
+
+            margin-bottom:35px;
+
+        }
+
+
+
+        .logo-image{
+
+            width:55px;
+            height:55px;
+
+            object-fit:contain;
+
+            border-radius:15px;
+
+            background:white;
+
+            padding:5px;
+
+            box-shadow:
+            0 8px 20px rgba(0,0,0,.1);
+
+        }
+
+
+
+        .logo-title{
+
+            font-size:22px;
+            font-weight:900;
+            color:#059669;
+
+        }
+
+
+        .logo-subtitle{
+
+            font-size:11px;
+            color:#64748b;
+            font-weight:700;
+
+        }
+
+
+
+
+
+        .user-profile{
+
+
+            display:flex;
+
+            align-items:center;
+
+            gap:14px;
+
+
+            padding:15px;
+
+
+            background:
+            rgba(255,255,255,.7);
+
+
+            border:
+
+            1px solid #e2e8f0;
+
+
+            border-radius:20px;
+
+
+            margin-bottom:25px;
+
+        }
+
+
+
+
+
+        .avatar-container{
+
+            position:relative;
+
+        }
+
+
+
+        .user-avatar,
+        .avatar-placeholder{
+
+
+            width:60px;
+            height:60px;
+
+            border-radius:50%;
+
+            object-fit:cover;
+
+        }
+
+
+
+        .avatar-placeholder{
+
+
+            background:#d1fae5;
+
+            display:flex;
+
+            justify-content:center;
+
+            align-items:center;
+
+            color:#059669;
+
+            font-size:25px;
+
+        }
+
+
+
+
+        .online-dot{
+
+            position:absolute;
+
+            right:3px;
+            bottom:5px;
+
+            width:14px;
+            height:14px;
+
+            background:#22c55e;
+
+            border-radius:50%;
+
+            border:3px solid white;
+
+        }
+
+
+
+
+        .user-name{
+
+            font-weight:800;
+
+            margin:0;
+
+        }
+
+
+
+        .user-role{
+
+            font-size:11px;
+
+            color:#64748b;
+
+            text-transform:uppercase;
+
+        }
+
+
+
+
+        .nav-link{
+
+
+            display:flex;
+
+            align-items:center;
+
+            gap:12px;
+
+
+            padding:12px 14px;
+
+
+            border-radius:15px;
+
+
+            color:#334155;
+
+
+            transition:.25s;
+
+
+        }
+
+
+
+        .nav-link:hover{
+
+
+            background:#ecfdf5;
+
+            color:#059669;
+
+            transform:translateX(5px);
+
+        }
+
+
+
+        .nav-link i{
+
+            width:22px;
+
+        }
+
+
+
+        .logout-box{
+
+            margin-top:40px;
+
+        }
+
+
+        .logout{
+
+            color:#dc2626;
+
+        }
+
+
+        .logout:hover{
+
+            background:#fef2f2;
+
+        }
+    </style>
+</head>
+<body>
+
+    {% if user.is_authenticated %}
+
+    <div class="sidebar">
+
+        <!-- LOGO -->
+        <div class="logo-container">
+
+            <img 
+                src="{% static 'images/Logo-VH-AGE.png' %}"
+                alt="Logo VH AGE"
+                class="logo-image"
+            >
+
+            <div>
+                <h1 class="logo-title">
+                    Pointage
+                </h1>
+
+                <p class="logo-subtitle">
+                    VH AGE
+                </p>
+            </div>
+
+        </div>
+
+
+
+        <!-- PROFIL UTILISATEUR -->
+
+        <div class="user-profile">
+
+
+            <div class="avatar-container">
+
+
+                {% if user.member.photo %}
+
+                    <img 
+                        src="{{ user.member.photo.url }}"
+                        class="user-avatar"
+                        alt="Photo profil"
+                    >
+
+                {% else %}
+
+                    <div class="avatar-placeholder">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                {% endif %}
+
+
+
+                <span class="online-dot"></span>
+
+
+            </div>
+
+
+
+            <div class="user-info">
+
+                <p class="user-name">
+                    {{ user.get_full_name|default:user.username }}
+                </p>
+
+
+                <p class="user-role">
+
+                    {% if user.is_superuser %}
+                        Super Admin
+
+                    {% elif user.profile %}
+                        {{ user.profile.get_role_display }}
+
+                    {% else %}
+                        Utilisateur
+
+                    {% endif %}
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <nav class="sidebar-menu">
+
+
+            <a href="{% url 'dashboard' %}" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+
+
+            {% if user.is_superuser or user.is_staff or user.profile.role == 'ADMIN' %}
+
+
+            <p class="section-title">
+                ADMINISTRATION
+            </p>
+
+
+            <a href="{% url 'user_management' %}" class="nav-link">
+                <i class="fa-solid fa-users"></i>
+                Utilisateurs
+            </a>
+
+
+            <a href="{% url 'department_management' %}" class="nav-link">
+                <i class="fa-solid fa-building"></i>
+                Départements
+            </a>
+
+
+            <a href="{% url 'tribe_management' %}" class="nav-link">
+                <i class="fa-solid fa-tree"></i>
+                Tribus
+            </a>
+
+
+            <a href="{% url 'activity_create' %}" class="nav-link">
+                <i class="fa-solid fa-calendar"></i>
+                Activités
+            </a>
+
+
+            {% endif %}
+
+
+
+
+
+            <p class="section-title">
+                POINTAGE
+            </p>
+
+
+            <a href="{% url 'choose_presence_session' %}" class="nav-link">
+                <i class="fa-solid fa-check"></i>
+                Présences
+            </a>
+
+
+
+            <a href="{% url 'member_list' %}" class="nav-link">
+                <i class="fa-solid fa-address-book"></i>
+                Membres
+            </a>
+
+
+
+            <a href="{% url 'member_add' %}" class="nav-link">
+                <i class="fa-solid fa-user-plus"></i>
+                Ajouter membre
+            </a>
+
+
+
+
+
+            <div class="logout-box">
+
+                <a href="{% url 'logout' %}" 
+                class="nav-link logout">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Déconnexion
+
+                </a>
+
+            </div>
+
+
+        </nav>
+
+
+    </div>
+
+    {% endif %}
+
+    <div class="main-content bg-gradient-to-br from-green-50 via-white to-emerald-50 min-h-screen" style="{% if user.is_authenticated %}margin-left: 260px; padding: 40px;{% endif %}">
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>

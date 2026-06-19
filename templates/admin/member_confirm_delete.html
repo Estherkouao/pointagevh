@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer membre{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h2 style="margin: 0 0 10px 0;">Supprimer un membre</h2>
+    <p class="muted">Confirmer la suppression de :</p>
+    <div style="font-weight: 900; font-size: 18px;">{{ member.full_name }}</div>
+
+    <form method="post" style="margin-top: 14px;">
+      {% csrf_token %}
+      <button class="btn" type="submit">Confirmer</button>
+      <a class="btn secondary" href="{% url 'dashboard' %}" style="margin-left: 10px;">Annuler</a>
+    </form>
+  </div>
+{% endblock %}
+

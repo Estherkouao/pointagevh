@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de Bord{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <header class="mb-10">
+        <h1 class="text-3xl font-extrabold text-slate-800">Bonjour, {{ user.username }} 👋</h1>
+        <p class="text-slate-500 font-medium mt-1">Voici l'état actuel de la participation.</p>
+    </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-5">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl shadow-inner">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">Membres</p>
+                <h3 class="text-3xl font-black text-slate-800">{{ total_members }}</h3>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-5">
+            <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl shadow-inner">
+                <i class="fa-solid fa-clipboard-user"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">Présents</p>
+                <h3 class="text-3xl font-black text-slate-800">{{ total_participants }}</h3>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-5">
+            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-2xl shadow-inner">
+                <i class="fa-solid fa-building"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">Départements</p>
+                <h3 class="text-3xl font-black text-slate-800">{{ total_departments }}</h3>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-5">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl shadow-inner">
+                <i class="fa-solid fa-tree"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">Tribus</p>
+                <h3 class="text-3xl font-black text-slate-800">{{ total_tribes }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+            <h2 class="text-xl font-extrabold text-slate-800 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-emerald-500"></i> Répartition par Sexe
+            </h2>
+            <div class="flex items-center justify-around h-40">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-3xl mb-3 mx-auto">
+                        <i class="fa-solid fa-mars"></i>
+                    </div>
+                    <p class="font-bold text-slate-800 text-lg">{{ males }}</p>
+                    <p class="text-xs font-bold text-slate-400 uppercase">Hommes</p>
+                </div>
+                <div class="h-16 w-px bg-slate-100"></div>
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center text-3xl mb-3 mx-auto">
+                        <i class="fa-solid fa-venus"></i>
+                    </div>
+                    <p class="font-bold text-slate-800 text-lg">{{ females }}</p>
+                    <p class="text-xs font-bold text-slate-400 uppercase">Femmes</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+            <h2 class="text-xl font-extrabold text-slate-800 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-emerald-500"></i> Derniers Pointages
+            </h2>
+            <div class="space-y-4 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
+                {% for presence in latest_presences %}
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">
+                            {{ presence.member.full_name|slice:":1" }}
+                        </div>
+                        <p class="font-bold text-slate-700 text-sm">{{ presence.member.full_name }}</p>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400">{{ presence.created_at|date:"H:i" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-center text-slate-400 py-10 italic">Aucun pointage récent.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-10 space-y-8">
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+            <h2 class="text-xl font-extrabold text-slate-800 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-emerald-500"></i> Départements
+            </h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+                {% for item in department_stats %}
+                <div class="p-4 bg-slate-50 rounded-2xl text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ item.department.name }}</p>
+                    <p class="text-xl font-black text-slate-800">{{ item.count }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+            <h2 class="text-xl font-extrabold text-slate-800 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project text-emerald-500"></i> Tribus
+            </h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+                {% for t in tribe_stats %}
+                <div class="p-4 bg-slate-50 rounded-2xl text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ t.tribe.name }}</p>
+                    <p class="text-xl font-black text-slate-800">{{ t.count }}</p>
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center text-slate-400 italic">Aucune tribu.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<style>.custom-scrollbar::-webkit-scrollbar { width: 4px; } .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }</style>
+{% endblock %}

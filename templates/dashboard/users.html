@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<h1 class="text-2xl font-bold mb-6">
+Gestion utilisateurs
+</h1>
+
+
+
+<form method="post" class="bg-white p-6 rounded-xl shadow">
+
+{% csrf_token %}
+
+
+<input 
+name="username"
+placeholder="Nom utilisateur"
+class="border p-2 w-full mb-3">
+
+
+<input 
+name="password"
+placeholder="Mot de passe"
+type="password"
+class="border p-2 w-full mb-3">
+
+
+
+<select name="role"
+class="border p-2 w-full mb-3">
+
+
+{% for value,label in roles %}
+
+<option value="{{value}}">
+{{label}}
+</option>
+
+{% endfor %}
+
+</select>
+
+
+
+<select name="department"
+class="border p-2 w-full mb-3">
+
+
+<option value="">
+Aucun département
+</option>
+
+
+{% for d in departments %}
+
+<option value="{{d.id}}">
+{{d.name}}
+</option>
+
+{% endfor %}
+
+
+</select>
+
+
+
+<button class="bg-green-700 text-white px-5 py-2 rounded">
+Créer utilisateur
+</button>
+
+
+</form>
+
+
+
+
+<h2 class="text-xl font-bold mt-8">
+Utilisateurs existants
+</h2>
+
+
+<table class="w-full mt-4">
+
+<tr>
+<th>Nom</th>
+<th>Rôle</th>
+</tr>
+
+
+{% for user in users %}
+
+<tr>
+
+<td>
+{{user.username}}
+</td>
+
+
+<td>
+{{user.profile.get_role_display}}
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+</table>
+
+
+{% endblock %}

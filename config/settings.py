@@ -94,7 +94,7 @@ DATABASES = {
         'NAME': 'pointage_vh_db',
         'USER': 'esther',
         'PASSWORD': '123456',
-        'HOST': 'academievh-formationvhdb-ksxu1x', # Internal host  academievh-formationvhdb-ksxu1x        
+        'HOST': 'dcompte-des-cultes-vh-age-pointage-peuyrw', # Internal host  academievh-formationvhdb-ksxu1x        
         'PORT': '5432',  # Internal port
     }
 }

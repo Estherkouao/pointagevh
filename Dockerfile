@@ -1,9 +1,10 @@
-
 # -------- Build stage --------
 FROM python:3.12-slim AS builder
 
 WORKDIR /app
+
 COPY requirements.txt .
+
 RUN pip install --no-cache-dir --user -r requirements.txt
 
 
@@ -26,19 +27,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 COPY --from=builder /root/.local /root/.local
-COPY app/ .
 
-# dossier media
+# Copier tout le projet Django
+COPY . .
+
+# Dossier media
 RUN mkdir -p /app/media
 RUN chmod -R 777 /app/media
-
 
 ENV PATH=/root/.local/bin:$PATH
 ENV PYTHONPATH=/app
 
 EXPOSE 8000
 
-COPY app/entrypoint.sh /app/entrypoint.sh
+# Entrypoint
+COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
 ENTRYPOINT ["/app/entrypoint.sh"]

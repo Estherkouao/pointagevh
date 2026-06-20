@@ -1,64 +1,77 @@
 #!/bin/bash
 
-# ------------------------------------------------------------ 
-# Création dossier media persistant 
-# ------------------------------------------------------------ 
+set -e
+
+echo "🚀 Démarrage de l'application..."
+
+# ------------------------------------------------------------
+
+# Dossiers media
+
+# ------------------------------------------------------------
+
 mkdir -p /app/media
 mkdir -p /app/media/audios
 mkdir -p /app/media/videos
 mkdir -p /app/media/profile_photos
 
-chmod -R 777 /app/media
-
-
-set -e
+chmod -R 755 /app/media
 
 # ------------------------------------------------------------
-# Affichage de la configuration de la base
-# ------------------------------------------------------------
-echo "🔍 Connecting to database:"
-echo "   NAME: pointage_vh_db"
-echo "   USER: esther"
-echo "   HOST: 127.0.0.1"
-echo "   PORT: 5433"
 
-# Installation des dépendances de performance et PDF
-echo "pip installing gevent and weasyprint..."
-pip install gevent weasyprint
+# Attente de la base de données (optionnel)
 
 # ------------------------------------------------------------
-# Appliquer les migrations Django
-# ------------------------------------------------------------
-echo "🔄 Running migrations..."
+
+echo "🔄 Application des migrations..."
 python manage.py migrate --noinput
 
 # ------------------------------------------------------------
-# Créer le superuser si inexistant
+
+# Création du superuser si inexistant
+
 # ------------------------------------------------------------
-echo "👤 Creating superuser if not exists..."
-python manage.py shell << END
+
+echo "👤 Vérification du compte administrateur..."
+
+python manage.py shell << EOF
 from django.contrib.auth import get_user_model
+
 User = get_user_model()
 
 username = "admin"
-email = "admin@example.com"
+email = "[admin@example.com](mailto:admin@example.com)"
 password = "admin123"
 
 if not User.objects.filter(username=username).exists():
-    User.objects.create_superuser(username=username, email=email, password=password, role='admin')
-    print("✅ Superuser created:", username)
+User.objects.create_superuser(
+username=username,
+email=email,
+password=password
+)
+print("✅ Superuser créé")
 else:
-    print("ℹ️ Superuser already exists:", username)
-END
+print("ℹ️ Superuser déjà existant")
+EOF
 
 # ------------------------------------------------------------
-# Collecter les fichiers statiques
+
+# Fichiers statiques
+
 # ------------------------------------------------------------
-echo "📦 Collecting static files..."
+
+echo "📦 Collecte des fichiers statiques..."
 python manage.py collectstatic --noinput
 
 # ------------------------------------------------------------
-# Lancer Gunicorn
+
+# Gunicorn
+
 # ------------------------------------------------------------
-echo "🚀 Starting Gunicorn..."
-exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3 --worker-class gevent --timeout 600
+
+echo "🚀 Lancement Gunicorn..."
+
+exec gunicorn config.wsgi:application 
+--bind 0.0.0.0:${PORT:-8000} 
+--workers 3 
+--timeout 600
